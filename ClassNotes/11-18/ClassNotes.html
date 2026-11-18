@@ -1,0 +1,554 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="November 18 EGRE 246: complete hashing notes, collisions, separate chaining, C implementation, interactive hash table and practice."><title>November 18 · Hashing & Hash Tables</title><style>:root{--bg:#f4f3ed;--paper:#fffefa;--ink:#183b3d;--muted:#586d6c;--line:#d9e1d9;--accent:#126b5b;--gold:#f3cc70}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,-apple-system,sans-serif}a{color:var(--accent);text-underline-offset:4px}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #cc8a12;outline-offset:4px}.skip{position:absolute;top:-80px;padding:10px;background:white;z-index:9}.skip:focus{top:10px}header{background:#103638;color:#effcf4;padding:58px max(5vw,24px) 32px;border-bottom:6px solid var(--gold)}.hero{max-width:1190px;margin:auto}.eyebrow,.section-meta{font-size:11px;font-weight:800;letter-spacing:2px}.eyebrow{color:var(--gold)}h1{font-size:clamp(40px,6.4vw,80px);line-height:1.05;letter-spacing:-2px;margin:20px 0}header p{max-width:720px;color:#c4dbd1;font-size:18px}header a{color:var(--gold)}.links{display:flex;gap:24px;flex-wrap:wrap;align-items:center;font-size:14px}.hero-visual{max-width:820px;margin:24px auto 0}.hero-visual svg{display:block;width:100%;height:auto}.hero-visual p{text-align:center;font-size:13px;margin:0;max-width:none}.layout{max-width:1450px;margin:auto;display:grid;grid-template-columns:235px minmax(0,1fr);gap:36px;padding:36px 28px}nav{position:sticky;top:24px;align-self:start;max-height:92vh;overflow:auto}nav h2{font-size:12px;text-transform:uppercase;letter-spacing:2px}nav a{display:block;border-bottom:1px solid var(--line);padding:10px 4px;font-size:13px;text-decoration:none}nav a.active{color:#104c40;font-weight:800;background:#e1ece0}main{min-width:0}section{padding:32px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:26px;min-width:0}section h2{font-size:28px;line-height:1.3;margin:15px 0 24px;letter-spacing:-.6px}h3{font-size:21px;line-height:1.4;margin-top:30px}.section-meta{color:var(--accent);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.section-meta a{letter-spacing:0;font-weight:500;font-size:12px}p,li{overflow-wrap:anywhere}li{margin:7px 0}pre{background:#102f34;color:#edf8ef;padding:22px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.8;tab-size:4}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}p code,li code,td code{background:#e8eee5;padding:2px 5px;border-radius:4px;font-size:.9em}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:12px}th{background:#e5eee4}.table-scroll{overflow:auto;margin:20px 0}button,input{font:inherit;border:1px solid #9eb3a7;border-radius:6px;padding:8px 12px;background:white;color:var(--ink)}button{cursor:pointer}button:hover{background:#e3eee3}form{display:flex;flex-wrap:wrap;gap:9px;align-items:center}input{width:135px}#lab-status{min-height:3.5em;background:#e6f1e9;border-left:4px solid var(--accent);padding:12px}.bucket{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px;overflow-x:auto;white-space:nowrap}.bucket strong{min-width:75px}.node{border:1px solid #82aa99;background:#e3efdf;border-radius:7px;padding:5px 13px}.node.hit{background:var(--gold);border-color:#ae7c1f}.small{font-size:13px;color:var(--muted)}details{padding:15px;border:1px solid var(--line);border-radius:7px;margin:12px 0}summary{cursor:pointer;font-weight:650}footer{padding:10px 32px 40px;color:var(--muted);font-size:13px}@media(max-width:850px){.layout{grid-template-columns:1fr;padding:20px 14px;gap:15px}nav{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:6px}nav h2{width:100%}nav a{border:1px solid var(--line);border-radius:5px;padding:6px 9px;font-size:12px}section{padding:22px}header{padding-top:35px}.hero-visual{margin-top:16px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{body{background:white;color:black;font-size:10pt}header{background:white;color:black;padding:10px;border-bottom:2px solid black}header p,header a{color:black}h1{font-size:32pt}.hero-visual{display:none}.layout{display:block;padding:0}nav,.links button,#lab{display:none}section{border:0;padding:10px 0;margin:0}pre{white-space:pre-wrap;background:#f1f1f1;color:black;font-size:8pt;break-inside:avoid}table{font-size:9pt}h2,h3{break-after:avoid}.table-scroll{overflow:visible}a{color:black}footer{padding:10px 0}}</style></head><body><a class="skip" href="#main">Skip to notes</a><header><div class="hero"><div class="eyebrow">EGRE 246 / NOVEMBER 18 / STUDY GUIDE</div><h1>Hashing &amp;<br>hash tables.</h1><p>From keys to buckets: understand hash functions, resolve collisions, and connect linked lists to fast data retrieval.</p><div class="links"><a href="ClassNotes.md">Today's Markdown notes ↗</a><a href="../../Canvas/EGRE246Hash.pdf">Lecture slides · pages 1–17 ↗</a><button id="print" type="button">Print / Save as PDF</button></div><div class="hero-visual"><svg viewBox="0 0 760 180" role="img" aria-labelledby="diagram-title"><title id="diagram-title">12 and 22 both hash to bucket 2 and are stored in a linked chain</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6" fill="none" stroke="#61dfc3"/></marker></defs><g fill="none" stroke="#61dfc3" stroke-width="2" marker-end="url(#arrow)"><path d="M115 48 H180 L225 90"/><path d="M115 132 H180 L225 90"/><path d="M365 90 H415"/><path d="M535 90 H580"/></g><g fill="#183f43" stroke="#61dfc3"><rect x="20" y="23" width="95" height="50" rx="10"/><rect x="20" y="107" width="95" height="50" rx="10"/><rect x="225" y="57" width="140" height="66" rx="10"/><rect x="415" y="57" width="120" height="66" rx="10"/><rect x="580" y="57" width="155" height="66" rx="10"/></g><g fill="#ecfff6" text-anchor="middle" font-family="system-ui" font-size="19"><text x="68" y="55">12</text><text x="68" y="139">22</text><text x="295" y="96">key % 5</text><text x="475" y="96">bucket 2</text><text x="657" y="96">12 → 22 → ∅</text></g></svg><p>Different keys. Same bucket. Both records preserved.</p></div></div></header><div class="layout"><nav aria-label="Study guide chapters"><h2>In this guide</h2><a href="#topic-1">01 · What hashing does</a><a href="#topic-2">02 · Keys, functions & tables</a><a href="#topic-3">03 · Why use a hash table?</a><a href="#topic-4">04 · Computing an index</a><a href="#topic-5">05 · Collisions</a><a href="#topic-6">06 · Collision resolution</a><a href="#topic-7">07 · Separate chaining</a><a href="#topic-8">08 · C implementation</a><a href="#topic-9">09 · Operations & performance</a><a href="#topic-10">10 · Review & practice</a><a href="#lab">Interactive hash table</a><a href="#self-check">Self-check questions</a></nav><main id="main"><section><div class="section-meta">LECTURE COMPANION</div><h2>Calculate the bucket. Compare the key.</h2><p><strong>Hashing selects where to look; collision resolution preserves every record.</strong> This guide contains all ten sections of today's notes, with worked diagrams, performance comparisons, annotated C, and practice.</p><p class="small">Based on Dr. Weijun Xiao's “Hashing and Hash Table” slides, pages 1–17, and today's Markdown notes. Added explanations and corrections are identified in the notes. The interactive explorer is supplemental.</p></section><section id="topic-1"><div class="section-meta">CHAPTER 01 <a href="../../Canvas/EGRE246Hash.pdf#page=2">Open related slides ↗</a></div><h2>1. What hashing does (pages 2–4)</h2>
+<p><strong>Hashing</strong> applies a deterministic function to a key or other input to produce a hash value. <strong>Deterministic</strong> means the same input, using the same function and configuration, produces the same output.</p>
+<pre><code class="language-text">Input / key                 Hash function                 Hash value
+&quot;ab&quot;                 ──────&gt;    h(key)     ──────────────&gt;    3
+</code></pre>
+<p>The slides introduce two related uses of hashing. Their requirements differ:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Purpose</th>
+<th>Important property</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hashing for a hash table</td>
+<td>Turn a key into a storage location</td>
+<td>Fast calculation and a good distribution among buckets</td>
+</tr>
+<tr>
+<td>Cryptographic hashing</td>
+<td>Produce a fixed-size digest of data</td>
+<td>Designed to resist finding an input from a digest or finding collisions</td>
+</tr>
+</tbody></table></div>
+<p><strong>A hash value is not guaranteed to be unique.</strong> If the input space is larger than the output space, different inputs must sometimes share an output. Hash tables explicitly handle this through collision resolution.</p>
+<h3>Applications from the slides</h3>
+<ul>
+<li><strong>Data retrieval:</strong> use a key to find a record efficiently in a hash table.</li>
+<li><strong>Data integrity:</strong> compare a newly calculated digest with a trusted expected digest to detect changes.</li>
+<li><strong>Digital signatures:</strong> a digest is used in signing and verification. The slide&#39;s “encrypt with the private key” description is a simplification of signature algorithms.</li>
+<li><strong>Password verification and security:</strong> hashing appears in security systems. A simple table hash such as <code>key % 7</code> is not a secure password storage method.</li>
+</ul>
+<p><strong>Clarification:</strong> hashing is not reversible encryption, and hashing alone does not prevent someone from modifying data or provide access control. The simple hash functions in this lecture are for organizing records.</p>
+<h3>SHA-256 example (page 4)</h3>
+<p>SHA-256 produces <strong>256 bits = 32 bytes</strong>, commonly displayed as <strong>64 hexadecimal characters</strong>. A fixed-size output does not imply a fixed-size input.</p>
+<p><strong>Verified correction to the slide:</strong> the displayed output does not match the slide&#39;s input <code>Hello, World!</code>. Hashing exactly those characters, with no trailing newline, gives:</p>
+<pre><code class="language-text">Input:   Hello, World!
+SHA-256: dffd6021bb2bd5b0af676290809ec3a53191dd81c7f70a4b28688a362182986f
+</code></pre>
+<p>Spaces, punctuation, capitalization, and newline characters are part of the input. Changing them changes the input being hashed.</p>
+</section><section id="topic-2"><div class="section-meta">CHAPTER 02 <a href="../../Canvas/EGRE246Hash.pdf#page=5">Open related slides ↗</a></div><h2>2. Keys, hash functions, and tables (pages 5–6)</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Key</strong></td>
+<td>Information used to identify and locate an item</td>
+<td>Student ID, name, integer, string</td>
+</tr>
+<tr>
+<td><strong>Value</strong></td>
+<td>Data associated with a key</td>
+<td>A student&#39;s record</td>
+</tr>
+<tr>
+<td><strong>Hash function</strong></td>
+<td>Maps a key to a hash value/index</td>
+<td><code>h(key) = key % m</code></td>
+</tr>
+<tr>
+<td><strong>Hash table</strong></td>
+<td>Array-based structure organizing items by hash index</td>
+<td>An array of bucket pointers</td>
+</tr>
+<tr>
+<td><strong>Bucket</strong></td>
+<td>Location associated with one hash index</td>
+<td><code>bucket[2]</code></td>
+</tr>
+<tr>
+<td><strong>Collision</strong></td>
+<td>Different keys map to the same bucket</td>
+<td><code>12 % 5 == 22 % 5</code></td>
+</tr>
+</tbody></table></div>
+<p>For a table with <strong>m buckets</strong>, valid indices are <strong>0 through m − 1</strong>. A hash table implementation must reduce its hash result to that range.</p>
+<pre><code class="language-text">Key                 Calculate index               Table / buckets
+                                                    0 → ...
+12 ───────────────&gt; h(12) = 12 % 5 = 2 ────────────&gt; 2 → record for 12
+                                                    3 → ...
+                                                    4 → ...
+</code></pre>
+<p><strong>Key idea:</strong> a table position is not the same thing as the key. Store enough information to compare the actual key when looking through a bucket. Different keys can share that position.</p>
+<p>The slide&#39;s integer implementation stores only an integer <code>data</code> field. It behaves like a set of integers unless extended with a separate associated value.</p>
+</section><section id="topic-3"><div class="section-meta">CHAPTER 03 <a href="../../Canvas/EGRE246Hash.pdf#page=7">Open related slides ↗</a></div><h2>3. Why use a hash table? (pages 7–8)</h2>
+<p>Data management requires <strong>storing, accessing, and processing</strong> items. Important operations are insertion, search/retrieval, deletion, and update.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Structure / search method</th>
+<th>Search time</th>
+<th>Conditions / tradeoffs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unsorted array, sequential search</td>
+<td>O(n)</td>
+<td>May examine every item</td>
+</tr>
+<tr>
+<td>Sorted array, binary search</td>
+<td>O(log n)</td>
+<td>Requires sorted data; maintaining order can make insertion/deletion O(n)</td>
+</tr>
+<tr>
+<td>Balanced binary search tree</td>
+<td>O(log n)</td>
+<td>Maintains key order</td>
+</tr>
+<tr>
+<td>Hash table</td>
+<td>Expected O(1) under suitable assumptions</td>
+<td>Requires a good hash distribution and controlled bucket occupancy; worst case O(n)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Added explanation:</strong> the goal is to calculate where to look instead of scanning all records or following a comparison path through a tree.</p>
+<p>Advantages highlighted by the slides include efficient key-value access and fast insertion, search, and deletion. Keep these qualifications in mind:</p>
+<ul>
+<li><strong>Constant time is an expected result, not a guarantee.</strong> A long collision chain takes longer to search.</li>
+<li><strong>Memory is a tradeoff.</strong> Empty buckets and linked-list pointers take space; hashing does not automatically use less memory than another structure.</li>
+<li><strong>Growing data may require resizing.</strong> Keeping the bucket count fixed while adding many records eventually increases chain lengths.</li>
+<li><strong>Hash tables do not maintain sorted order.</strong> A BST remains useful for ordered traversal and range queries.</li>
+<li><strong>A normal hash table is not automatically a security feature.</strong> Its hash function may prioritize speed over cryptographic properties.</li>
+</ul>
+</section><section id="topic-4"><div class="section-meta">CHAPTER 04 <a href="../../Canvas/EGRE246Hash.pdf#page=9">Open related slides ↗</a></div><h2>4. Computing a hash index (pages 9–10)</h2>
+<h3>Integer keys: modulo (page 9)</h3>
+<p>The slide uses:</p>
+<pre><code class="language-text">Keys: 11, 12, 13, 14, 15
+h(x) = x % 10
+
+11 % 10 = 1     12 % 10 = 2     13 % 10 = 3
+14 % 10 = 4     15 % 10 = 5
+
+Index:  0    1    2    3    4    5    6    7    8    9
+Data:  [ ] [11] [12] [13] [14] [15] [ ]  [ ]  [ ]  [ ]
+</code></pre>
+<p><code>%</code> is the remainder operator in C. For nonnegative keys, <code>key % m</code> yields an index from <code>0</code> to <code>m - 1</code>, provided <code>m &gt; 0</code>.</p>
+<p><strong>Diagram clarification:</strong> page 9 draws only indices 0–5. A complete table for <code>% 10</code> needs indices 0–9, even though only buckets 1–5 contain the example keys.</p>
+<h3>String keys: sum the letter values (page 10)</h3>
+<p>The slide&#39;s teaching example assigns <strong>a = 1, b = 2, …, z = 26</strong>. These are assigned letter positions, not ASCII character codes.</p>
+<p>For a table of size 7:</p>
+<pre><code class="language-text">h(string) = sum of assigned letter values % 7
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Sum</th>
+<th>Remainder</th>
+<th>Bucket</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ab</code></td>
+<td>1 + 2 = 3</td>
+<td>3 % 7 = 3</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>cd</code></td>
+<td>3 + 4 = 7</td>
+<td>7 % 7 = 0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>efg</code></td>
+<td>5 + 6 + 7 = 18</td>
+<td>18 % 7 = 4</td>
+<td>4</td>
+</tr>
+</tbody></table></div>
+<pre><code class="language-text">Index:    0     1     2     3     4     5     6
+        +-----+-----+-----+-----+-----+-----+-----+
+Key:    | cd  |     |     | ab  | efg |     |     |
+        +-----+-----+-----+-----+-----+-----+-----+
+</code></pre>
+<p><strong>Search uses the same function as insertion.</strong> To search for <code>efg</code>, calculate <code>18 % 7 = 4</code>, inspect bucket 4, and compare the stored key with <code>efg</code>.</p>
+</section><section id="topic-5"><div class="section-meta">CHAPTER 05 <a href="../../Canvas/EGRE246Hash.pdf#page=11">Open related slides ↗</a></div><h2>5. Collisions (pages 11–12)</h2>
+<p>A <strong>collision</strong> occurs when two different keys have the same hash index:</p>
+<pre><code class="language-text">key1 ≠ key2, but h(key1) = h(key2)
+</code></pre>
+<p>The string-sum function ignores character order:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Calculation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ab</code>, <code>ba</code></td>
+<td>(1 + 2) % 7, (2 + 1) % 7</td>
+<td>Both map to 3</td>
+</tr>
+<tr>
+<td><code>cd</code>, <code>be</code></td>
+<td>(3 + 4) % 7, (2 + 5) % 7</td>
+<td>Both map to 0</td>
+</tr>
+</tbody></table></div>
+<pre><code class="language-text">&quot;ab&quot; ──&gt; sum 3 ──&gt; index 3 ──┐
+                             ├── COLLISION: one bucket, two distinct keys
+&quot;ba&quot; ──&gt; sum 3 ──&gt; index 3 ──┘
+</code></pre>
+<p><strong>Added example:</strong> even different sums can collide after modulo. <code>a</code> has sum 1 and <code>h</code> has sum 8; both map to bucket 1 in a size-7 table.</p>
+<h3>Why collisions matter</h3>
+<ul>
+<li><strong>Insertion:</strong> cannot simply overwrite the existing record; it belongs to a different key.</li>
+<li><strong>Search:</strong> reaching the correct bucket does not prove a match. Compare actual keys.</li>
+<li><strong>Deletion:</strong> remove only the matching key, preserving the other records in the bucket.</li>
+<li><strong>Update:</strong> find the matching key before modifying its associated value.</li>
+</ul>
+<p>A collision is normal and does not mean the table is broken. A good hash function spreads typical keys across buckets to reduce collisions; collision resolution preserves correctness when they occur.</p>
+<p><strong>Collision vs. duplicate:</strong> <code>12</code> and <code>22</code> colliding is different from inserting <code>12</code> twice. A set may reject a duplicate; a map may update the existing key&#39;s value. The implementation must choose its policy.</p>
+</section><section id="topic-6"><div class="section-meta">CHAPTER 06 <a href="../../Canvas/EGRE246Hash.pdf#page=13">Open related slides ↗</a></div><h2>6. Collision resolution (page 13)</h2>
+<p>The slide&#39;s diagram divides collision handling into two families:</p>
+<pre><code class="language-text">Collision resolution
+├── Separate chaining (OPEN HASHING)
+│   └── Each bucket points to a collection, here a linked list
+└── Open addressing (CLOSED HASHING)
+    ├── Linear probing
+    ├── Quadratic probing
+    └── Double hashing
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Where colliding records go</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Separate chaining</strong></td>
+<td>Into the linked list for that bucket</td>
+</tr>
+<tr>
+<td><strong>Open addressing</strong></td>
+<td>Into other slots within the table, following a probe sequence</td>
+</tr>
+</tbody></table></div>
+<p><strong>Terminology trap:</strong> in these slides, <strong>open hashing = separate chaining</strong>, while <strong>open addressing = closed hashing</strong>. Do not confuse the two uses of “open.”</p>
+<p><strong>Added overview:</strong> linear probing checks successive slots; quadratic probing uses offsets based on squared probe counts; double hashing uses a second hash to determine the step. The deck names these methods but focuses its implementation on chaining.</p>
+</section><section id="topic-7"><div class="section-meta">CHAPTER 07 <a href="../../Canvas/EGRE246Hash.pdf#page=14">Open related slides ↗</a></div><h2>7. Separate chaining (pages 14–15)</h2>
+<p>Each array entry stores the <strong>head pointer of a linked list</strong>. All records hashing to that index belong to that list. An empty bucket contains <code>NULL</code>.</p>
+<pre><code class="language-text">Array of head pointers          Separately allocated nodes
++-------+----------------+
+| index | bucket[index]  |
++-------+----------------+
+|   0   |  ───────────────────&gt; [15 | next] ──&gt; [25 | NULL]
+|   1   |  NULL          |
+|   2   |  ───────────────────&gt; [12 | next] ──&gt; [22 | NULL]
+|   3   |  NULL          |
+|   4   |  NULL          |
++-------+----------------+
+</code></pre>
+<p>This is the final state of <strong>page 15</strong>, using <strong>h(key) = key % 5</strong>.</p>
+<h3>Follow the slide&#39;s insertions</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Insert</th>
+<th>Index</th>
+<th>Bucket after insertion</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Nothing yet</td>
+<td>—</td>
+<td>All five head pointers are <code>NULL</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>12</td>
+<td>12 % 5 = 2</td>
+<td><code>2 → 12 → NULL</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>22</td>
+<td>22 % 5 = 2</td>
+<td><code>2 → 12 → 22 → NULL</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>15</td>
+<td>15 % 5 = 0</td>
+<td><code>0 → 15 → NULL</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>25</td>
+<td>25 % 5 = 0</td>
+<td><code>0 → 15 → 25 → NULL</code></td>
+</tr>
+</tbody></table></div>
+<p>The slide appends new nodes to the chain. Head insertion is also valid, but would reverse the order within each bucket for the same sequence of insertions.</p>
+<h3>How records can be ordered within a chain</h3>
+<p>The slides list order of insertion, key order, and frequency of access. The choice affects the work required to maintain a chain and which records are found sooner.</p>
+<p><strong>Important:</strong> the bucket array is not a sorted collection of keys. Even sorting each individual chain does not make a traversal of the whole table globally sorted.</p>
+<h3>Chaining tradeoffs</h3>
+<ul>
+<li>Multiple records can share a bucket without overwriting each other.</li>
+<li>The table can contain more records than buckets because nodes live outside the array.</li>
+<li>Each node requires extra pointer storage and dynamic allocation.</li>
+<li>A badly distributed hash can create a long chain and slow down operations.</li>
+</ul>
+</section><section id="lab"><div class="section-meta">INTERACTIVE WORKBENCH</div><h2>See a collision happen.</h2><p>Insert integer keys into a table with five buckets. New keys are appended to their chain, matching slide 15. Duplicate keys are rejected in this demonstration.</p><form id="key-form"><label for="key">Integer key</label><input id="key" type="number" step="1" value="32" required min="-2147483648" max="2147483647"><button type="submit">Insert key</button><button type="button" id="find">Find key</button><button type="button" id="remove">Remove key</button><button type="button" id="reset">Reset example</button></form><p id="lab-status" role="status" aria-live="polite"></p><div id="buckets" aria-label="Hash table buckets"></div><p id="load"></p><p class="small">Index = ((key % 5) + 5) % 5. Negative keys are normalized to a valid index. This explorer shows chaining; it does not simulate C memory allocation.</p></section><section id="topic-8"><div class="section-meta">CHAPTER 08 <a href="../../Canvas/EGRE246Hash.pdf#page=16">Open related slides ↗</a></div><h2>8. C representation and initialization (pages 16–17)</h2>
+<h3>Node and table structures</h3>
+<p>The following corrects the slide&#39;s capitalization and naming inconsistencies: use lowercase <code>typedef</code>, one size name (<code>TAB_SIZE</code>), and one field name (<code>bucket</code>).</p>
+<pre><code class="language-c">#include &lt;stddef.h&gt;  // NULL
+#include &lt;stdlib.h&gt;  // malloc, free
+
+#define TAB_SIZE 5   // Positive number of buckets; matches page 15&#39;s example.
+
+typedef struct node {
+    int data;          // In this example, the integer itself is the key.
+    struct node *next; // Address of the next colliding record, or NULL.
+} Node;
+
+typedef struct HashTable {
+    Node *bucket[TAB_SIZE]; // Array of Node pointers, not an array of Nodes.
+} HashTable;
+</code></pre>
+<ul>
+<li><code>Node</code> is an alias for <code>struct node</code>.</li>
+<li><code>next</code> makes it possible to link nodes into a chain.</li>
+<li><code>bucket[i]</code> is a <code>Node *</code>: it points to the first node in bucket <code>i</code>.</li>
+<li><code>HashTable *table</code> points to the structure containing all the bucket pointers.</li>
+<li><code>table-&gt;bucket[i]-&gt;data</code> accesses the first node&#39;s integer, <strong>only if both pointers are valid</strong>.</li>
+</ul>
+<h3>Hash function</h3>
+<p>The slide uses <code>return key % TAB_SIZE;</code>. That works for nonnegative integer keys. <strong>Added robustness:</strong> C can produce a negative remainder for a negative key, so normalize it before indexing an array:</p>
+<pre><code class="language-c">int hashFunction(int key) {
+    int index = key % TAB_SIZE;
+    return (index &lt; 0) ? index + TAB_SIZE : index;
+}
+</code></pre>
+<p>For example, with size 5, <code>-1 % 5</code> is <code>-1</code>; normalization changes the result to bucket 4. Use this same function for every operation.</p>
+<h3>Create a node</h3>
+<pre><code class="language-c">Node *createNode(int data) {
+    Node *newNode = malloc(sizeof *newNode);
+    if (newNode == NULL) {
+        return NULL; // Added allocation check: do not dereference NULL.
+    }
+    newNode-&gt;data = data;
+    newNode-&gt;next = NULL; // New node initially has no successor.
+    return newNode;
+}
+</code></pre>
+<p><code>malloc</code> reserves storage but does not initialize the fields. <code>sizeof *newNode</code> requests the size of a whole node, not the size of a pointer. In C, a cast of <code>malloc</code>&#39;s return value is unnecessary.</p>
+<h3>Create and initialize the hash table</h3>
+<pre><code class="language-c">HashTable *createHashTable(void) {
+    HashTable *table = malloc(sizeof *table);
+    if (table == NULL) {
+        return NULL;
+    }
+    for (int i = 0; i &lt; TAB_SIZE; ++i) {
+        table-&gt;bucket[i] = NULL; // Every chain starts empty.
+    }
+    return table;
+}
+</code></pre>
+<p><strong>Slide correction:</strong> page 17 switches to <code>TABLE_SIZE</code> and <code>buckets</code>, while page 16 declares <code>TAB_SIZE</code> and <code>bucket</code>. Mixing these names would fail to compile. The versions above consistently use the page 16 names.</p>
+<p><strong>Allocation picture:</strong></p>
+<pre><code class="language-text">HashTable *table
+       │
+       ▼
++--------------------------+
+| bucket[0] = NULL         |
+| bucket[1] = NULL         |  ← allocated by createHashTable
+| bucket[2] = pointer ───────────&gt; [12 | NULL]
+| bucket[3] = NULL         |       ↑ allocated by createNode
+| bucket[4] = NULL         |
++--------------------------+
+</code></pre>
+<p>Creating a node alone does not insert it. Insertion must connect its address into the appropriate bucket chain.</p>
+</section><section id="topic-9"><div class="section-meta">CHAPTER 09 · Expanded study notes</div><h2>9. Operation traces and performance (Added explanation)</h2>
+<p>The deck ends with creation/initialization functions. This section explains how the resulting structure supports the remaining operations.</p>
+<h3>Search example: find 22</h3>
+<p>Using page 15&#39;s final table:</p>
+<pre><code class="language-text">1. h(22) = 22 % 5 = 2
+2. Start at bucket[2]
+3. Compare 12 with 22 → not equal → follow next
+4. Compare 22 with 22 → equal → found
+
+bucket[2] → [12 | next] → [22 | NULL]
+               skip          match
+</code></pre>
+<p>To search for 32, visit the same chain, compare against both nodes, and reach <code>NULL</code>. <strong>A matching bucket is not a matching key.</strong></p>
+<h3>Insert example: add 32 at the head</h3>
+<p>After checking the duplicate policy and successfully allocating a new node:</p>
+<pre><code class="language-c">int index = hashFunction(32);
+Node *node = createNode(32);
+if (node != NULL) {
+    node-&gt;next = table-&gt;bucket[index]; // Point to the previous chain first.
+    table-&gt;bucket[index] = node;       // Then make the new node the head.
+}
+</code></pre>
+<p>This snippet assumes <code>table</code> is valid and 32 is not already present if duplicates are disallowed.</p>
+<pre><code class="language-text">Before: bucket[2] ──&gt; 12 ──&gt; 22 ──&gt; NULL
+After:  bucket[2] ──&gt; 32 ──&gt; 12 ──&gt; 22 ──&gt; NULL
+</code></pre>
+<p><strong>Pointer order matters.</strong> Save the old head in <code>node-&gt;next</code> before replacing the bucket pointer. Head linking takes O(1); checking for a duplicate may require searching the chain first.</p>
+<h3>Delete example: remove 12 from that chain</h3>
+<pre><code class="language-text">Before: bucket[2] ──&gt; 32 ──&gt; 12 ──&gt; 22 ──&gt; NULL
+                              │
+                      bypass and free
+                              ▼
+After:  bucket[2] ──&gt; 32 ──────────&gt; 22 ──&gt; NULL
+</code></pre>
+<ol>
+<li>Hash 12 to select bucket 2.</li>
+<li>Find node 12 while tracking its predecessor, node 32.</li>
+<li>Set <code>previous-&gt;next = current-&gt;next</code>.</li>
+<li>Free the removed node after reconnecting the chain.</li>
+</ol>
+<p>If deleting the head, update <code>table-&gt;bucket[index]</code> instead. If deleting the only node, the bucket becomes <code>NULL</code>. Never use a node after freeing it.</p>
+<p><strong>Cleanup:</strong> freeing only <code>table</code> leaks the separately allocated nodes. Walk each chain, save each node&#39;s <code>next</code> pointer, free that node, then free the table after all chains are empty.</p>
+<h3>Load factor and expected performance</h3>
+<p>Let <strong>n = number of stored records</strong> and <strong>m = number of buckets</strong>:</p>
+<pre><code class="language-text">Load factor: α = n / m
+</code></pre>
+<p>For page 15&#39;s final table, <strong>n = 4</strong>, <strong>m = 5</strong>, so <strong>α = 0.8</strong>. This is the average number of records per bucket, not the length of every chain. Its actual chain lengths are <strong>2, 0, 2, 0, 0</strong>.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Operation / condition</th>
+<th>Cost for separate chaining</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Initialize m bucket pointers</td>
+<td>O(m)</td>
+</tr>
+<tr>
+<td>Search/delete with well-distributed keys</td>
+<td>Expected O(1 + α)</td>
+</tr>
+<tr>
+<td>Insert at head without a duplicate search</td>
+<td>O(1), assuming constant-time hashing/allocation</td>
+</tr>
+<tr>
+<td>Insert with duplicate checking</td>
+<td>Expected O(1 + α)</td>
+</tr>
+<tr>
+<td>Search/delete when all n records share a bucket</td>
+<td>O(n)</td>
+</tr>
+<tr>
+<td>Visit every bucket and record</td>
+<td>O(m + n)</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>O(m + n)</td>
+</tr>
+</tbody></table></div>
+<p>These costs assume fixed-size keys and constant-time key comparisons. Hashing a string of length <strong>L</strong> generally takes O(L) because its characters must be examined.</p>
+<p><strong>When does expected O(1) apply?</strong> When hashing/comparison costs are bounded and α stays bounded as the table grows. Resizing to more buckets and <strong>rehashing</strong> records can keep average chains short. Rehashing is necessary because changing <code>m</code> can change every record&#39;s index.</p>
+<pre><code class="language-text">Same key, different table sizes:
+22 % 5  = 2
+22 % 11 = 0
+</code></pre>
+<p>A resize is therefore more than copying bucket pointers into a larger array.</p>
+</section><section id="topic-10"><div class="section-meta">CHAPTER 10 · Expanded study notes</div><h2>10. Review and practice</h2>
+<h3>Key concepts to remember</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What does a hash function do in a table?</td>
+<td>Maps a key to a bucket index</td>
+</tr>
+<tr>
+<td>What is the valid index range for m buckets?</td>
+<td>0 through m − 1</td>
+</tr>
+<tr>
+<td>Does the same index prove that keys are equal?</td>
+<td>No; compare the actual keys</td>
+</tr>
+<tr>
+<td>What is a collision?</td>
+<td>Different keys mapping to the same index</td>
+</tr>
+<tr>
+<td>Why do <code>ab</code> and <code>ba</code> collide in the lecture example?</td>
+<td>Summing letter values ignores character order</td>
+</tr>
+<tr>
+<td>What is open hashing in these slides?</td>
+<td>Separate chaining</td>
+</tr>
+<tr>
+<td>What does an empty bucket store?</td>
+<td><code>NULL</code></td>
+</tr>
+<tr>
+<td>What is the type of <code>bucket[i]</code>?</td>
+<td><code>Node *</code></td>
+</tr>
+<tr>
+<td>Can a chained table hold more records than buckets?</td>
+<td>Yes; multiple nodes can belong to one bucket</td>
+</tr>
+<tr>
+<td>What is the load factor?</td>
+<td>α = n / m</td>
+</tr>
+<tr>
+<td>Is hash-table search always O(1)?</td>
+<td>No; expected performance depends on distribution and load; worst case is O(n)</td>
+</tr>
+<tr>
+<td>Is a table hash necessarily cryptographically secure?</td>
+<td>No</td>
+</tr>
+<tr>
+<td>What must happen when the bucket count changes?</td>
+<td>Recalculate indices and redistribute the records</td>
+</tr>
+</tbody></table></div>
+<h3>Practice: draw a table</h3>
+<p>Use <strong>h(key) = key % 5</strong>. Insert <strong>12, 22, 15, 25, 32</strong> using <strong>tail insertion</strong>, as in the slide.</p>
+<pre><code class="language-text">0 → 15 → 25 → NULL
+1 → NULL
+2 → 12 → 22 → 32 → NULL
+3 → NULL
+4 → NULL
+</code></pre>
+<ol>
+<li><strong>Find 32:</strong> inspect bucket 2 and compare 12, 22, then 32: three key comparisons.</li>
+<li><strong>Find 17:</strong> inspect bucket 2, compare all three keys, then reach <code>NULL</code>: not found.</li>
+<li><strong>Remove 12:</strong> bucket 2&#39;s head becomes node 22; free the old node 12.</li>
+<li><strong>Compute α before removal:</strong> 5 records / 5 buckets = <strong>1.0</strong>.</li>
+<li><strong>Compute α after removal:</strong> 4 records / 5 buckets = <strong>0.8</strong>.</li>
+</ol>
+<p><strong>Main idea:</strong> hashing quickly selects a bucket; collision resolution and actual key comparisons make the operations correct.</p>
+</section><section id="self-check"><div class="section-meta">RETRIEVAL PRACTICE</div><h2>Check your understanding</h2><p>Try answering before revealing each explanation.</p><details><summary>Why is a matching bucket not enough to prove a key exists?</summary><p>Different keys can collide. Compare the requested key with the actual keys in the bucket chain.</p></details><details><summary>What happens if all records hash to the same bucket?</summary><p>The table acts like one long linked list. Search and deletion can take O(n) time.</p></details><details><summary>Why must records be rehashed after resizing?</summary><p>The bucket index depends on the table size: 22 % 5 is 2, but 22 % 11 is 0.</p></details><details><summary>What is the difference between open hashing and open addressing?</summary><p>In this deck, open hashing means separate chaining. Open addressing stores collisions in other slots within the table.</p></details><details><summary>How do you delete the first node of a chain?</summary><p>Set the bucket head to the old head’s next pointer, then free the old node. Preserve the chain before freeing storage.</p></details></section><footer>EGRE 246 · November 18 · Sources: <a href="ClassNotes.md">Class notes</a> and <a href="../../Canvas/EGRE246Hash.pdf">lecture PDF</a>. Self-contained HTML; no network connection required.</footer></main></div><script>const buckets = [[15,25],[],[12,22],[],[]];const status=document.getElementById('lab-status');function draw(hit){document.getElementById('buckets').innerHTML=buckets.map((b,i)=>'<div class="bucket"><strong>Bucket '+i+'</strong><span>→</span>'+b.map(k=>'<span class="node '+(hit===k?'hit':'')+'">'+k+'</span><span>→</span>').join('')+'<span>NULL</span></div>').join('');const n=buckets.reduce((s,b)=>s+b.length,0);document.getElementById('load').textContent='Records: '+n+' · Buckets: 5 · Load factor α = '+n+' / 5 = '+(n/5).toFixed(2);}function action(mode){const input=document.getElementById('key');if(!input.reportValidity())return;const k=Number(input.value);if(!Number.isInteger(k))return;const i=((k%5)+5)%5,b=buckets[i],at=b.indexOf(k);let msg='h('+k+') = '+i+'. ';if(mode==='insert'){if(at>=0)msg+='Duplicate key: already stored; table unchanged.';else{msg+=b.length?'Collision: appended to the existing chain.':'Empty bucket: created its first node.';b.push(k);}}else if(mode==='find'){msg+=at>=0?'Found after '+(at+1)+' key comparison(s).':'Not found after '+b.length+' key comparison(s); reached NULL.';}else{if(at>=0){b.splice(at,1);msg+='Removed the matching key and reconnected the chain.';}else msg+='Key not found; table unchanged.';}status.textContent=msg;draw(mode==='remove'?undefined:k);}document.getElementById('key-form').addEventListener('submit',e=>{e.preventDefault();action('insert')});document.getElementById('find').onclick=()=>action('find');document.getElementById('remove').onclick=()=>action('remove');document.getElementById('reset').onclick=()=>{buckets.splice(0,5,[15,25],[],[12,22],[],[]);status.textContent='Slide 15 example restored. Insert 32 to create another collision in bucket 2.';draw()};document.getElementById('print').onclick=()=>window.print();document.getElementById('reset').click();const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+e.target.id))}},{rootMargin:'-5% 0px -65% 0px'});document.querySelectorAll('main section').forEach(s=>observer.observe(s));</script></body></html>
