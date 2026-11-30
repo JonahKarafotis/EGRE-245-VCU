@@ -268,17 +268,17 @@ f(k, i) = (h(k) + i^2 + i) % 13
 Page 21 reverses the names of the linear and quadratic coefficients compared with page 20. Both constants equal 1 in this exercise, so the resulting formula is unchanged.
 
 | Key | Home `k % 13` | Indices tried, in order | Final index |
-| --- | --- | --- | --- |
-| 26 | 0 | 0 | 0 |
-| 47 | 8 | 8 | 8 |
-| 4 | 4 | 4 | 4 |
-| 41 | 2 | 2 | 2 |
-| 15 | 2 | 2, 4, 8, 1 | 1 |
-| 32 | 6 | 6 | 6 |
-| 7 | 7 | 7 | 7 |
-| 25 | 12 | 12 | 12 |
-| 11 | 11 | 11 | 11 |
-| 30 | 4 | 4, 6, 10 | 10 |
+| --- | ---           | ---                     | --- |
+| 26  | 0             | 0                       | 0 |
+| 47  | 8             | 8                       | 8 |
+| 4   | 4             | 4                       | 4 |
+| 41  | 2             | 2                       | 2 |
+| 15  | 2             | 2, 4, 8, 1              | 1 |
+| 32  | 6             | 6                       | 6 |
+| 7   | 7             | 7                       | 7 |
+| 25  | 12            | 12                      | 12 |
+| 11  | 11            | 11                      | 11 |
+| 30  | 4             | 4, 6, 10                | 10 |
 
 For key **15**:
 
